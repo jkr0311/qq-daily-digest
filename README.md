@@ -1,6 +1,6 @@
-# QQ 每日摘要 · 本地探针 + 筛选 + 看板
+# QQ 每日摘要 · 本地探针 + 筛选
 
-把 QQ 群消息变成每日摘要的一套**纯本地**工具：离线解析 QQ NT 的本地数据库，导出白名单群消息，关键词筛选出值得看的条目，再喂给一个每日信息看板前端展示。
+把 QQ 群消息变成每日摘要的一套**纯本地**工具：离线解析 QQ NT 的本地数据库，导出白名单群消息，关键词筛选出值得看的条目，输出 `digest.json` / `digest.md`。
 
 ## 设计原则（红线）
 
@@ -20,12 +20,9 @@ probe/qq_export.py：解密快照 → 白名单群 JSONL + 群文件清单
         │  export/<群号>.jsonl、export/files-manifest.jsonl
         ▼
 digest/digest.py：水位线增量 + 关键词筛选 → digest.json / digest.md
-        │
-        ▼
-dashboard/index.html：消费 digest.json 渲染每日条目
 ```
 
-原部署里，关键词命中还会再经一层 LLM 语义筛选（判断哪条真需要行动、和课表撞不撞），线上看板也是带状态同步的私有部署；本仓库公开的是探针、导出器、确定性筛选和前端演示页，`digest.json` 正是那一层的输入接口。
+原部署里，关键词命中还会再经一层 LLM 语义筛选（判断哪条真需要行动）；本仓库公开的是探针、导出器和确定性筛选，`digest.json` 正是那一层的输入接口。
 
 ## 目录
 
@@ -40,7 +37,6 @@ dashboard/index.html：消费 digest.json 渲染每日条目
 | `probe/setup-daily-probe.bat` | 注册每日 06:20 计划任务（错过补跑 + 唤醒 + 电池允许） |
 | `probe/install-python.ps1` | 装便携 Python 3.12.8 + sqlcipher3-wheels 到 `probe/python/` |
 | `digest/digest.py` | 水位线增量筛选，生成 `digest.json` / `digest.md` |
-| `dashboard/index.html` | 看板前端演示（消费 `digest.json`，无数据时用虚构示例） |
 | `config.example.json` | 群号白名单配置示例 |
 
 ## 使用
@@ -50,9 +46,8 @@ dashboard/index.html：消费 digest.json 渲染每日条目
 1. 把 `config.example.json` 复制为 `probe/config.json`（以及仓库根目录 `config.json` 供 digest 用），填上你要监测的群号。
 2. 首次运行 `probe/install-python.ps1`（下载便携 Python 与 sqlcipher3-wheels）。
 3. 双击 `probe/run-probe.bat`：自动定位数据库、做快照、取钥、导出到 `probe/export/`。
-4. 跑筛选：`python digest/digest.py --export-dir probe/export --config config.json --out-dir dashboard`
-5. 用任意静态服务器打开 `dashboard/`（如 `python -m http.server -d dashboard`）看结果。
-6. 想每天自动跑：双击 `probe/setup-daily-probe.bat` 注册计划任务（默认每天 06:20，电脑睡眠会唤醒、错过会补跑；QQ 需保持登录）。
+4. 跑筛选：`python digest/digest.py --export-dir probe/export --config config.json --out-dir out`，结果在 `out/digest.json` 与 `out/digest.md`。
+5. 想每天自动跑：双击 `probe/setup-daily-probe.bat` 注册计划任务（默认每天 06:20，电脑睡眠会唤醒、错过会补跑；QQ 需保持登录）。
 
 ## 安全说明
 
@@ -67,3 +62,5 @@ dashboard/index.html：消费 digest.json 渲染每日条目
 ## 协议
 
 MIT
+
+姊妹仓库：[daily-dashboard](https://github.com/jkr0311/daily-dashboard)

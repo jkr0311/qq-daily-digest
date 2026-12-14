@@ -5,7 +5,7 @@ Reads probe/export/<group>.jsonl (produced by probe/qq_export.py), keeps
 only messages newer than a watermark file, keyword-screens them for
 actionable items (报名/截止/通知/考试/...), and writes:
 
-  digest.json   machine-readable items for the dashboard front-end
+  digest.json   machine-readable items for downstream consumers
   digest.md     human-readable summary
 
 The watermark advances only after a successful run, so re-running never
@@ -13,7 +13,7 @@ re-reports old messages and a failed run loses nothing.
 
 This is the deterministic first pass. In the original setup an LLM then
 reads the keyword hits semantically and picks the truly actionable items;
-digest.json is exactly the input that step (or the dashboard) consumes.
+digest.json is exactly the input that step consumes.
 
 Usage:
     python digest.py --export-dir ../probe/export \
