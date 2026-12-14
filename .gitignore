@@ -1,0 +1,15 @@
+# Secrets and local data — never commit
+key.txt
+config.json
+candidates.txt
+snapshot/
+export/
+*.jsonl
+probe-log.txt
+probe-result.txt
+chats.txt
+python/
+python-embed.zip
+__pycache__/
+digest-watermark.txt
+digest.json
